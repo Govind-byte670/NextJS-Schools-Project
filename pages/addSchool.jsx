@@ -30,6 +30,7 @@ export default function AddSchool() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: yupResolver(schema) });
+
   const [serverMsg, setServerMsg] = useState(null);
 
   const onSubmit = async (data) => {
@@ -37,28 +38,32 @@ export default function AddSchool() {
 
     try {
       const formData = new FormData();
-      for (const key of [
-        "name",
-        "address",
-        "city",
-        "state",
-        "contact",
-        "email_id",
-      ]) {
-        formData.append(key, data[key]);
-      }
-      formData.append("image", data.image[0]); // important: file input
+      ["name", "address", "city", "state", "contact", "email_id"].forEach(
+        (key) => formData.append(key, data[key])
+      );
+      formData.append("image", data.image[0]);
 
-      // Use relative URL (Next.js API route)
       const res = await fetch("/api/schools", {
         method: "POST",
         body: formData,
       });
 
-      const json = await res.json();
+      let json = {};
+      try {
+        json = await res.json(); // safely parse JSON
+      } catch {
+        setServerMsg({
+          type: "error",
+          text: "Server returned invalid response.",
+        });
+        return;
+      }
 
       if (!res.ok) {
-        setServerMsg({ type: "error", text: json.error || "Failed to save" });
+        setServerMsg({
+          type: "error",
+          text: json.error || "Failed to save school",
+        });
         return;
       }
 
@@ -101,16 +106,13 @@ export default function AddSchool() {
             <Field label="Email" error={errors.email_id?.message}>
               <input
                 {...register("email_id")}
-                className="input"
                 type="email"
+                className="input"
                 placeholder="contact@school.com"
               />
             </Field>
 
-            <Field
-              label="Contact (digits only)"
-              error={errors.contact?.message}
-            >
+            <Field label="Contact" error={errors.contact?.message}>
               <input
                 {...register("contact")}
                 className="input"
@@ -163,7 +165,7 @@ export default function AddSchool() {
             </p>
           )}
 
-          <button disabled={isSubmitting} className="btn-primary" type="submit">
+          <button disabled={isSubmitting} type="submit" className="btn-primary">
             {isSubmitting ? "Saving..." : "Save School"}
           </button>
         </form>
