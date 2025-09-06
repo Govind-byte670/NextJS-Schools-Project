@@ -1,48 +1,121 @@
-# Next.js Schools Mini-Project
+# NextJS Schools Project
 
-Two pages:
-- `/addSchool` – form to add schools (React Hook Form + Yup validation, image upload to `public/schoolImages`)
-- `/showSchools` – product-style grid showing name, address, city, and image
+A mini-project built with **Next.js** to manage school data. Users can add schools with details and an image, and view the list of schools in a responsive grid layout.
 
-## MySQL Table
+---
 
-```sql
-CREATE TABLE IF NOT EXISTS schools (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name TEXT NOT NULL,
-  address TEXT NOT NULL,
-  city TEXT NOT NULL,
-  state TEXT NOT NULL,
-  contact VARCHAR(20) NOT NULL,
-  image TEXT NOT NULL,
-  email_id TEXT NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+## 🔗 GitHub Repo
+
+[https://github.com/Govind-byte670/NextJS-Schools-Project]
+
+## 🌐 Hosted Project
+
+[https://nextjs-schools-project.vercel.app/]
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend:** Next.js (React + API Routes)
+- **Database:** TiDB Cloud (MySQL-compatible)
+- **Image Hosting:** Cloudinary
+- **Deployment:** Vercel
+- **Form Validation:** react-hook-form + yup
+- **Styling:** TailwindCSS
+
+---
+
+## 📦 Features
+
+1. **Add School** – Form with validation and image upload.
+2. **Show Schools** – Grid display of name, address, city, and image.
+
+---
+
+## ⚡ Setup Instructions
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Govind-byte670/NextJS-Schools-Project.git
+cd NextJS-Schools-Project
 ```
 
-**Note:** `contact` is stored as `VARCHAR` to preserve leading zeros and formatting.
+### 2. Install dependencies
 
-## Setup
+```bash
+npm install
+```
 
-1. Create `.env.local` in the project root:
-   ```env
-   MYSQL_HOST=localhost
-   MYSQL_USER=root
-   MYSQL_PASSWORD=yourpassword
-   MYSQL_DATABASE=schoolsdb
-   ```
+### 3. Environment Variables
 
-2. Install deps and run:
-   ```bash
-   npm install
-   npm run dev
-   ```
+Create a .env.local file in the project root:
 
-3. Open `http://localhost:3000/addSchool` to add entries and `http://localhost:3000/showSchools` to view.
+# TiDB Cloud Database Credentials
 
-## Deployment Notes
+DB_HOST=your_tidb_host
+DB_PORT=your_tidb_port
+DB_USER=your_tidb_username
+DB_PASSWORD=your_tidb_password
+DB_NAME=nextjs_schools
 
-- **Vercel/Netlify file writes:** Uploading images to the server filesystem (`public/schoolImages`) will not persist on most serverless hosts. For production hosting, either:
-  - Deploy on a traditional Node server (e.g., VPS) where disk persists, **or**
-  - Swap image storage to a cloud bucket (S3/Cloudinary) and save only the image URL in MySQL.
+# Cloudinary Credentials
 
-The code is written to disk for local dev or persistent Node hosting. To adapt for cloud storage, replace the file-copy block in `pages/api/schools/index.js` with an uploader to your storage provider.
+NEXT_PUBLIC_CLOUDINARY_CLOUD=your_cloud_name
+NEXT_PUBLIC_CLOUDINARY_PRESET=your_unsigned_upload_preset
+
+### 4. Run Locally
+
+```bash
+npm run dev
+```
+
+Visit http://localhost:3000
+to view the project.
+
+### 5. TiDB Cloud Database Setup
+
+Create a TiDB Cloud cluster.
+
+Create a database named nextjs_schools.
+
+Create schools table:
+
+CREATE TABLE schools (
+id INT AUTO_INCREMENT PRIMARY KEY,
+name TEXT,
+address TEXT,
+city TEXT,
+state TEXT,
+contact VARCHAR(15),
+image TEXT,
+email_id TEXT
+);
+
+### 6. Cloudinary Setup
+
+Create a Cloudinary account.
+
+Create an unsigned upload preset under Settings → Upload → Upload Presets.
+
+Add your cloud name and preset name to .env.local.
+
+Images uploaded via the form are stored in Cloudinary and the URL saved in TiDB.
+
+### 7. Deploy to Vercel
+
+Create a project on Vercel
+
+Connect your GitHub repository.
+
+Add the same environment variables in the Vercel dashboard.
+
+Deploy the project.
+
+The API routes and frontend will work serverlessly.
+
+### 👨‍💻 Author
+
+Govind Raghav
+
+---
