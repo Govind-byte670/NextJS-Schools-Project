@@ -4,6 +4,7 @@ import * as yup from "yup";
 import { useState } from "react";
 import Link from "next/link";
 
+// ✅ Validation schema
 const schema = yup.object({
   name: yup.string().required("Name is required"),
   address: yup.string().required("Address is required"),
@@ -33,6 +34,7 @@ export default function AddSchool() {
 
   const [serverMsg, setServerMsg] = useState(null);
 
+  // ✅ Submit handler
   const onSubmit = async (data) => {
     setServerMsg(null);
 
@@ -48,21 +50,16 @@ export default function AddSchool() {
         body: formData,
       });
 
-      let json = {};
-      try {
-        json = await res.json(); // safely parse JSON
-      } catch {
-        setServerMsg({
-          type: "error",
-          text: "Server returned invalid response.",
-        });
-        return;
+      let json = null;
+      const contentType = res.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        json = await res.json();
       }
 
       if (!res.ok) {
         setServerMsg({
           type: "error",
-          text: json.error || "Failed to save school",
+          text: json?.error || `Failed to save school (status ${res.status})`,
         });
         return;
       }
@@ -73,7 +70,7 @@ export default function AddSchool() {
       console.error("Submit Error:", err);
       setServerMsg({
         type: "error",
-        text: "Something went wrong. Check console.",
+        text: "Network error. Please check your connection or server logs.",
       });
     }
   };
@@ -174,6 +171,7 @@ export default function AddSchool() {
   );
 }
 
+// ✅ Helper component
 function Field({ label, error, children }) {
   return (
     <div>
