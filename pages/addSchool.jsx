@@ -39,22 +39,33 @@ export default function AddSchool() {
     setServerMsg(null);
 
     try {
-      const formData = new FormData();
-      ["name", "address", "city", "state", "contact", "email_id"].forEach(
-        (key) => formData.append(key, data[key])
+      // Step 1: Upload image to Cloudinary
+      const imgData = new FormData();
+      imgData.append("file", data.image[0]);
+      imgData.append(
+        "upload_preset",
+        process.env.NEXT_PUBLIC_CLOUDINARY_PRESET
       );
-      formData.append("image", data.image[0]);
 
+      const uploadRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD}/image/upload`,
+        { method: "POST", body: imgData }
+      );
+
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok)
+        throw new Error(uploadJson.error?.message || "Upload failed");
+
+      const imageUrl = uploadJson.secure_url;
+
+      // Step 2: Send JSON with image URL to API
       const res = await fetch("/api/schools", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, image: imageUrl }),
       });
 
-      let json = null;
-      const contentType = res.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        json = await res.json();
-      }
+      const json = await res.json();
 
       if (!res.ok) {
         setServerMsg({
@@ -171,7 +182,6 @@ export default function AddSchool() {
   );
 }
 
-// ✅ Helper component
 function Field({ label, error, children }) {
   return (
     <div>
